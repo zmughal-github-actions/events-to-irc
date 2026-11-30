@@ -79,7 +79,18 @@ runs:
               my $value = $ENV{ "IRC_CC_" . $ENV{$_} };
               print "$key=$value\n"
             }' >> $GITHUB_ENV
-          echo "SHORT_REPO="$( echo "${{ github.repository }}" | sed 's,^${{ inputs.repository_owner }}/,,' ) >> $GITHUB_ENV
+          (
+            echo "SHORT_REPO="$( echo "${{ github.repository }}" | sed 's,^${{ inputs.repository_owner }}/,,' )
+            # Common inputs for Gottox/irc-message-action@v2.1.1
+            echo "INPUT_CHANNEL=${{ inputs.irc-channel }}"
+            echo "INPUT_SERVER=${{ inputs.irc-server }}"
+            echo "INPUT_PORT=${{ inputs.irc-port }}"
+            echo "INPUT_NICKNAME=${{ inputs.irc-nickname }}"
+            echo "INPUT_TLS=${{ inputs.irc-tls }}"
+            echo "INPUT_NOTICE=${{ inputs.irc-notice }}"
+            echo "INPUT_EXCESS_FLOOD=${{ inputs.irc-excess-flood }}"
+            echo "INPUT_DEBUG=${{ inputs.irc-debug }}"
+          ) >> $GITHUB_ENV
           echo "::endgroup::"
       env:
         # IRC color codes
@@ -163,15 +174,6 @@ runs:
       env:
         INPUT_MESSAGE: |
           [${{env.color_repo}}${{env.SHORT_REPO}}${{env.color_reset}}] ${{ env.color_actor }}${{ github.actor }}${{ env.color_reset }} pushed ${{ env.color_number }}${{ env.commitnum }}${{ env.color_reset }} ${{ env.committext }} ${{ env.color_branch }}${{ github.event.ref }}${{ env.color_reset }} [${{ env.commitstats }}] ${{ env.commitmsg }} ${{env.color_url}}${{ github.event.compare }}${{env.color_reset}}
-        # Common inputs for Gottox/irc-message-action@v2.1.1
-        INPUT_CHANNEL: ${{ inputs.irc-channel }}
-        INPUT_SERVER: ${{ inputs.irc-server }}
-        INPUT_PORT: ${{ inputs.irc-port }}
-        INPUT_NICKNAME: ${{ inputs.irc-nickname }}
-        INPUT_TLS: ${{ inputs.irc-tls }}
-        INPUT_NOTICE: ${{ inputs.irc-notice }}
-        INPUT_EXCESS_FLOOD: ${{ inputs.irc-excess-flood }}
-        INPUT_DEBUG: ${{ inputs.irc-debug }}
     - name: irc pull request
       shell: bash
       run: |
@@ -190,15 +192,6 @@ runs:
       env:
         INPUT_MESSAGE: |
           [${{env.color_repo}}${{env.SHORT_REPO}}${{env.color_reset}}] ${{ env.color_actor }}${{ github.actor }}${{ env.color_reset }} ${{ github.event.action }} PR «${{ github.event.pull_request.title }}» ${{ env.color_url }}${{ github.event.pull_request.html_url }}${{ env.color_reset }}
-        # Common inputs for Gottox/irc-message-action@v2.1.1
-        INPUT_CHANNEL: ${{ inputs.irc-channel }}
-        INPUT_SERVER: ${{ inputs.irc-server }}
-        INPUT_PORT: ${{ inputs.irc-port }}
-        INPUT_NICKNAME: ${{ inputs.irc-nickname }}
-        INPUT_TLS: ${{ inputs.irc-tls }}
-        INPUT_NOTICE: ${{ inputs.irc-notice }}
-        INPUT_EXCESS_FLOOD: ${{ inputs.irc-excess-flood }}
-        INPUT_DEBUG: ${{ inputs.irc-debug }}
     - name: irc pull request review
       shell: bash
       run: |
@@ -217,15 +210,6 @@ runs:
       env:
         INPUT_MESSAGE: |
           [${{env.color_repo}}${{env.SHORT_REPO}}${{env.color_reset}}] ${{ env.color_actor }}${{ github.actor }}${{ env.color_reset }} ${{ github.event.action }} review on PR «${{ github.event.pull_request.title }}» ${{ env.color_url }}${{ github.event.pull_request.html_url }}${{ env.color_reset }}
-        # Common inputs for Gottox/irc-message-action@v2.1.1
-        INPUT_CHANNEL: ${{ inputs.irc-channel }}
-        INPUT_SERVER: ${{ inputs.irc-server }}
-        INPUT_PORT: ${{ inputs.irc-port }}
-        INPUT_NICKNAME: ${{ inputs.irc-nickname }}
-        INPUT_TLS: ${{ inputs.irc-tls }}
-        INPUT_NOTICE: ${{ inputs.irc-notice }}
-        INPUT_EXCESS_FLOOD: ${{ inputs.irc-excess-flood }}
-        INPUT_DEBUG: ${{ inputs.irc-debug }}
     - name: irc tag created
       shell: bash
       run: |
@@ -245,15 +229,6 @@ runs:
       env:
         INPUT_MESSAGE: |
           [${{env.color_repo}}${{env.SHORT_REPO}}${{env.color_reset}}] ${{ env.color_actor }}${{ github.actor }}${{ env.color_reset }} tagged ${{ env.color_ref }}${{ github.event.ref }}${{ env.color_reset }}
-        # Common inputs for Gottox/irc-message-action@v2.1.1
-        INPUT_CHANNEL: ${{ inputs.irc-channel }}
-        INPUT_SERVER: ${{ inputs.irc-server }}
-        INPUT_PORT: ${{ inputs.irc-port }}
-        INPUT_NICKNAME: ${{ inputs.irc-nickname }}
-        INPUT_TLS: ${{ inputs.irc-tls }}
-        INPUT_NOTICE: ${{ inputs.irc-notice }}
-        INPUT_EXCESS_FLOOD: ${{ inputs.irc-excess-flood }}
-        INPUT_DEBUG: ${{ inputs.irc-debug }}
     - name: irc issue
       shell: bash
       run: |
@@ -272,15 +247,6 @@ runs:
       env:
         INPUT_MESSAGE: |
           [${{env.color_repo}}${{env.SHORT_REPO}}${{env.color_reset}}] ${{ env.color_actor }}${{ github.actor }}${{ env.color_reset }} ${{ github.event.action }} issue ${{ env.color_number }}#${{ github.event.issue.number }}${{ env.color_reset }} ${{ env.color_url }}${{ github.event.issue.html_url }}${{ env.color_reset }}
-        # Common inputs for Gottox/irc-message-action@v2.1.1
-        INPUT_CHANNEL: ${{ inputs.irc-channel }}
-        INPUT_SERVER: ${{ inputs.irc-server }}
-        INPUT_PORT: ${{ inputs.irc-port }}
-        INPUT_NICKNAME: ${{ inputs.irc-nickname }}
-        INPUT_TLS: ${{ inputs.irc-tls }}
-        INPUT_NOTICE: ${{ inputs.irc-notice }}
-        INPUT_EXCESS_FLOOD: ${{ inputs.irc-excess-flood }}
-        INPUT_DEBUG: ${{ inputs.irc-debug }}
     - name: irc comment
       shell: bash
       run: |
@@ -299,15 +265,6 @@ runs:
       env:
         INPUT_MESSAGE: |
           [${{env.color_repo}}${{env.SHORT_REPO}}${{env.color_reset}}] ${{ env.color_actor }}${{ github.actor }}${{ env.color_reset }} ${{ github.event.review.state || 'commented' }} on ${{ env.color_number }}#${{ github.event.issue.number }}${{ env.color_reset }} ${{ env.color_url }}${{ github.event.comment.html_url || github.event.review.html_url }}${{ env.color_reset }}
-        # Common inputs for Gottox/irc-message-action@v2.1.1
-        INPUT_CHANNEL: ${{ inputs.irc-channel }}
-        INPUT_SERVER: ${{ inputs.irc-server }}
-        INPUT_PORT: ${{ inputs.irc-port }}
-        INPUT_NICKNAME: ${{ inputs.irc-nickname }}
-        INPUT_TLS: ${{ inputs.irc-tls }}
-        INPUT_NOTICE: ${{ inputs.irc-notice }}
-        INPUT_EXCESS_FLOOD: ${{ inputs.irc-excess-flood }}
-        INPUT_DEBUG: ${{ inputs.irc-debug }}
     # Target: target-build-status
     - name: Set target-build-status conditional env
       shell: bash
@@ -360,15 +317,6 @@ runs:
       env:
         INPUT_MESSAGE: |
           [${{env.color_repo}}${{env.SHORT_REPO}}${{env.color_reset}}] [build/${{ inputs.build-status-source }}/${{ github.event_name }}]: ${{env.color_success}}∀S ✓${{env.color_reset}} ${{ env.commitmsg }} ${{env.color_url}}${{ env.GITHUB_WORKFLOW_URL }}${{env.color_reset}}
-        # Common inputs for Gottox/irc-message-action@v2.1.1
-        INPUT_CHANNEL: ${{ inputs.irc-channel }}
-        INPUT_SERVER: ${{ inputs.irc-server }}
-        INPUT_PORT: ${{ inputs.irc-port }}
-        INPUT_NICKNAME: ${{ inputs.irc-nickname }}
-        INPUT_TLS: ${{ inputs.irc-tls }}
-        INPUT_NOTICE: ${{ inputs.irc-notice }}
-        INPUT_EXCESS_FLOOD: ${{ inputs.irc-excess-flood }}
-        INPUT_DEBUG: ${{ inputs.irc-debug }}
     - name: IRC build failure
       shell: bash
       run: |
@@ -388,12 +336,3 @@ runs:
       env:
         INPUT_MESSAGE: |
           [${{env.color_repo}}${{env.SHORT_REPO}}${{env.color_reset}}] [build/${{ inputs.build-status-source }}/${{ github.event_name }}]: ${{env.color_failure}}∃F ✗${{env.color_reset}}${{ env.irc_msgpart_cancelled }} ${{ env.commitmsg }} ${{env.color_url}}${{ env.GITHUB_WORKFLOW_URL }}${{env.color_reset}}
-        # Common inputs for Gottox/irc-message-action@v2.1.1
-        INPUT_CHANNEL: ${{ inputs.irc-channel }}
-        INPUT_SERVER: ${{ inputs.irc-server }}
-        INPUT_PORT: ${{ inputs.irc-port }}
-        INPUT_NICKNAME: ${{ inputs.irc-nickname }}
-        INPUT_TLS: ${{ inputs.irc-tls }}
-        INPUT_NOTICE: ${{ inputs.irc-notice }}
-        INPUT_EXCESS_FLOOD: ${{ inputs.irc-excess-flood }}
-        INPUT_DEBUG: ${{ inputs.irc-debug }}

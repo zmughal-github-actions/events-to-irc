@@ -289,6 +289,8 @@ runs:
                 fromJSON(env.GHA_IRC_TARGET_BUILD_STATUS)
              &&
              ! (
+               contains(fromJSON(inputs.needs).*.result, 'skipped')
+               ||
                contains(fromJSON(inputs.needs).*.result, 'failure')
                ||
                contains(fromJSON(inputs.needs).*.result, 'cancelled')
@@ -308,6 +310,8 @@ runs:
                 fromJSON(env.GHA_IRC_TARGET_BUILD_STATUS)
              &&
              (
+               contains(fromJSON(inputs.needs).*.result, 'skipped')
+               ||
                contains(fromJSON(inputs.needs).*.result, 'failure')
                ||
                contains(fromJSON(inputs.needs).*.result, 'cancelled')

@@ -81,6 +81,14 @@ runs:
             }' >> $GITHUB_ENV
           (
             echo "SHORT_REPO="$( echo "${{ github.repository }}" | sed 's,^${{ inputs.repository_owner }}/,,' )
+            if ${{ fromJSON(
+                   github.repository_owner == inputs.repository_owner
+                || github.repository == inputs.repository
+            ) }}; then
+              echo "IRC_RIGHT_REPO=true"
+            else
+              echo "IRC_RIGHT_REPO="
+            fi
             # Common inputs for Gottox/irc-message-action@v2.1.1
             echo "INPUT_CHANNEL=${{ inputs.irc-channel }}"
             echo "INPUT_SERVER=${{ inputs.irc-server }}"
@@ -140,10 +148,7 @@ runs:
           ${{
                 fromJSON(inputs.target-notifications)
              && github.event_name == 'push'
-             && (
-                   github.repository_owner == inputs.repository_owner
-                || github.repository == inputs.repository
-                )
+             && env.IRC_RIGHT_REPO
           }}
       run: |
           sudo apt-get install -y diffstat
@@ -164,10 +169,7 @@ runs:
           ${{
                 fromJSON(inputs.target-notifications)
              && github.event_name == 'push'
-             && (
-                   github.repository_owner == inputs.repository_owner
-                || github.repository == inputs.repository
-                )
+             && env.IRC_RIGHT_REPO
           }}
       run: |
           echo "::group::IRC notification (push)"
@@ -182,10 +184,7 @@ runs:
           ${{
                 fromJSON(inputs.target-notifications)
              && github.event_name == 'pull_request'
-             && (
-                   github.repository_owner == inputs.repository_owner
-                || github.repository == inputs.repository
-                )
+             && env.IRC_RIGHT_REPO
           }}
       run: |
           echo "::group::IRC notification (pull request)"
@@ -200,10 +199,7 @@ runs:
           ${{
                 fromJSON(inputs.target-notifications)
              && github.event_name == 'pull_request_review'
-             && (
-                   github.repository_owner == inputs.repository_owner
-                || github.repository == inputs.repository
-                )
+             && env.IRC_RIGHT_REPO
           }}
       run: |
           echo "::group::IRC notification (pull request review)"
@@ -219,10 +215,7 @@ runs:
                 fromJSON(inputs.target-notifications)
              && github.event_name == 'create'
              && github.event.ref_type == 'tag'
-             && (
-                   github.repository_owner == inputs.repository_owner
-                || github.repository == inputs.repository
-                )
+             && env.IRC_RIGHT_REPO
           }}
       run: |
           echo "::group::IRC notification (create tag)"
@@ -237,10 +230,7 @@ runs:
           ${{
                 fromJSON(inputs.target-notifications)
              && github.event_name == 'issues'
-             && (
-                   github.repository_owner == inputs.repository_owner
-                || github.repository == inputs.repository
-                )
+             && env.IRC_RIGHT_REPO
           }}
       run: |
           echo "::group::IRC notification (issue)"
@@ -255,10 +245,7 @@ runs:
           ${{
                 fromJSON(inputs.target-notifications)
              && github.event_name == 'issue_comment'
-             && (
-                   github.repository_owner == inputs.repository_owner
-                || github.repository == inputs.repository
-                )
+             && env.IRC_RIGHT_REPO
           }}
       run: |
           echo "::group::IRC notification (issue comment)"
@@ -282,10 +269,7 @@ runs:
                           && github.event.ref_type == 'tag'
                           )
                        )
-                       && (
-                             github.repository_owner == inputs.repository_owner
-                          || github.repository == inputs.repository
-                          )
+                       && env.IRC_RIGHT_REPO
                   ) }} >> $GITHUB_ENV
     - name: Prepare message
       shell: bash

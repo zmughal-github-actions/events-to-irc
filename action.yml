@@ -136,134 +136,134 @@ runs:
     # Target: target-notifications
     - name: irc push (build messages)
       shell: bash
+      if: >-
+          ${{
+                fromJSON(inputs.target-notifications)
+             && github.event_name == 'push'
+             && (
+                   github.repository_owner == inputs.repository_owner
+                || github.repository == inputs.repository
+                )
+          }}
       run: |
-          if ${{ toJSON(
-                      fromJSON(inputs.target-notifications)
-                   && github.event_name == 'push'
-                   && (
-                         github.repository_owner == inputs.repository_owner
-                      || github.repository == inputs.repository
-                      )
-                 ) }}; then
-            sudo apt-get install -y diffstat
-            export commitnum="$( git show -s --oneline ${{ join(github.event.commits.*.id, ' ') }} | wc -l )"
-            export committext="commits"
-            if [ $commitnum -eq 1 ]; then
-              export committext="commit"
-            fi
-            (
-              echo "commitnum=$commitnum"
-              echo "committext=$committext"
-              echo "commitstats=$( git show ${{ join(github.event.commits.*.id, ' ') }} | diffstat -ms | perl -npe 's/^ 0 files changed$/empty/; s/\s\d+ files? changed, //; s/(\d+) (\w+?)s?\((.)\)(, )?/$ENV{q|color_|.$2}$3$ENV{color_reset}$1/g' )"
-              echo "commitmsg=$( git show -s --pretty='format:${{env.color_ref}}%h${{env.color_reset}} %s' ${{ github.event.head_commit.id }} )"
-            ) >> $GITHUB_ENV
+          sudo apt-get install -y diffstat
+          export commitnum="$( git show -s --oneline ${{ join(github.event.commits.*.id, ' ') }} | wc -l )"
+          export committext="commits"
+          if [ $commitnum -eq 1 ]; then
+            export committext="commit"
           fi
+          (
+            echo "commitnum=$commitnum"
+            echo "committext=$committext"
+            echo "commitstats=$( git show ${{ join(github.event.commits.*.id, ' ') }} | diffstat -ms | perl -npe 's/^ 0 files changed$/empty/; s/\s\d+ files? changed, //; s/(\d+) (\w+?)s?\((.)\)(, )?/$ENV{q|color_|.$2}$3$ENV{color_reset}$1/g' )"
+            echo "commitmsg=$( git show -s --pretty='format:${{env.color_ref}}%h${{env.color_reset}} %s' ${{ github.event.head_commit.id }} )"
+          ) >> $GITHUB_ENV
     - name: irc push
       shell: bash
+      if: >-
+          ${{
+                fromJSON(inputs.target-notifications)
+             && github.event_name == 'push'
+             && (
+                   github.repository_owner == inputs.repository_owner
+                || github.repository == inputs.repository
+                )
+          }}
       run: |
-          if ${{ toJSON(
-                      fromJSON(inputs.target-notifications)
-                   && github.event_name == 'push'
-                   && (
-                         github.repository_owner == inputs.repository_owner
-                      || github.repository == inputs.repository
-                      )
-                 ) }}; then
-            echo "::group::IRC notification (push)"
-            parallel -N0 -t --retries 3 --delay $(( 2 + $RANDOM % 6 )) node .github/actions/irc-message-action/app.js ::: 0
-            echo "::endgroup::"
-          fi
+          echo "::group::IRC notification (push)"
+          parallel -N0 -t --retries 3 --delay $(( 2 + $RANDOM % 6 )) node .github/actions/irc-message-action/app.js ::: 0
+          echo "::endgroup::"
       env:
         INPUT_MESSAGE: |
           [${{env.color_repo}}${{env.SHORT_REPO}}${{env.color_reset}}] ${{ env.color_actor }}${{ github.actor }}${{ env.color_reset }} pushed ${{ env.color_number }}${{ env.commitnum }}${{ env.color_reset }} ${{ env.committext }} ${{ env.color_branch }}${{ github.event.ref }}${{ env.color_reset }} [${{ env.commitstats }}] ${{ env.commitmsg }} ${{env.color_url}}${{ github.event.compare }}${{env.color_reset}}
     - name: irc pull request
       shell: bash
+      if: >-
+          ${{
+                fromJSON(inputs.target-notifications)
+             && github.event_name == 'pull_request'
+             && (
+                   github.repository_owner == inputs.repository_owner
+                || github.repository == inputs.repository
+                )
+          }}
       run: |
-          if ${{ toJSON(
-                   fromJSON(inputs.target-notifications)
-                   && github.event_name == 'pull_request'
-                   && (
-                         github.repository_owner == inputs.repository_owner
-                      || github.repository == inputs.repository
-                      )
-                 ) }}; then
-            echo "::group::IRC notification (pull request)"
-            parallel -N0 -t --retries 3 --delay $(( 2 + $RANDOM % 6 )) node .github/actions/irc-message-action/app.js ::: 0
-            echo "::endgroup::"
-          fi
+          echo "::group::IRC notification (pull request)"
+          parallel -N0 -t --retries 3 --delay $(( 2 + $RANDOM % 6 )) node .github/actions/irc-message-action/app.js ::: 0
+          echo "::endgroup::"
       env:
         INPUT_MESSAGE: |
           [${{env.color_repo}}${{env.SHORT_REPO}}${{env.color_reset}}] ${{ env.color_actor }}${{ github.actor }}${{ env.color_reset }} ${{ github.event.action }} PR «${{ github.event.pull_request.title }}» ${{ env.color_url }}${{ github.event.pull_request.html_url }}${{ env.color_reset }}
     - name: irc pull request review
       shell: bash
+      if: >-
+          ${{
+                fromJSON(inputs.target-notifications)
+             && github.event_name == 'pull_request_review'
+             && (
+                   github.repository_owner == inputs.repository_owner
+                || github.repository == inputs.repository
+                )
+          }}
       run: |
-          if ${{ toJSON(
-                   fromJSON(inputs.target-notifications)
-                   && github.event_name == 'pull_request_review'
-                   && (
-                         github.repository_owner == inputs.repository_owner
-                      || github.repository == inputs.repository
-                      )
-                 ) }}; then
-            echo "::group::IRC notification (pull request review)"
-            parallel -N0 -t --retries 3 --delay $(( 2 + $RANDOM % 6 )) node .github/actions/irc-message-action/app.js ::: 0
-            echo "::endgroup::"
-          fi
+          echo "::group::IRC notification (pull request review)"
+          parallel -N0 -t --retries 3 --delay $(( 2 + $RANDOM % 6 )) node .github/actions/irc-message-action/app.js ::: 0
+          echo "::endgroup::"
       env:
         INPUT_MESSAGE: |
           [${{env.color_repo}}${{env.SHORT_REPO}}${{env.color_reset}}] ${{ env.color_actor }}${{ github.actor }}${{ env.color_reset }} ${{ github.event.action }} review on PR «${{ github.event.pull_request.title }}» ${{ env.color_url }}${{ github.event.pull_request.html_url }}${{ env.color_reset }}
     - name: irc tag created
       shell: bash
+      if: >-
+          ${{
+                fromJSON(inputs.target-notifications)
+             && github.event_name == 'create'
+             && github.event.ref_type == 'tag'
+             && (
+                   github.repository_owner == inputs.repository_owner
+                || github.repository == inputs.repository
+                )
+          }}
       run: |
-          if ${{ toJSON(
-                      fromJSON(inputs.target-notifications)
-                   && github.event_name == 'create'
-                   && github.event.ref_type == 'tag'
-                   && (
-                         github.repository_owner == inputs.repository_owner
-                      || github.repository == inputs.repository
-                      )
-                 ) }}; then
-            echo "::group::IRC notification (create tag)"
-            parallel -N0 -t --retries 3 --delay $(( 2 + $RANDOM % 6 )) node .github/actions/irc-message-action/app.js ::: 0
-            echo "::endgroup::"
-          fi
+          echo "::group::IRC notification (create tag)"
+          parallel -N0 -t --retries 3 --delay $(( 2 + $RANDOM % 6 )) node .github/actions/irc-message-action/app.js ::: 0
+          echo "::endgroup::"
       env:
         INPUT_MESSAGE: |
           [${{env.color_repo}}${{env.SHORT_REPO}}${{env.color_reset}}] ${{ env.color_actor }}${{ github.actor }}${{ env.color_reset }} tagged ${{ env.color_ref }}${{ github.event.ref }}${{ env.color_reset }}
     - name: irc issue
       shell: bash
+      if: >-
+          ${{
+                fromJSON(inputs.target-notifications)
+             && github.event_name == 'issues'
+             && (
+                   github.repository_owner == inputs.repository_owner
+                || github.repository == inputs.repository
+                )
+          }}
       run: |
-          if ${{ toJSON(
-                      fromJSON(inputs.target-notifications)
-                   && github.event_name == 'issues'
-                   && (
-                         github.repository_owner == inputs.repository_owner
-                      || github.repository == inputs.repository
-                      )
-                 ) }}; then
-            echo "::group::IRC notification (issue)"
-            parallel -N0 -t --retries 3 --delay $(( 2 + $RANDOM % 6 )) node .github/actions/irc-message-action/app.js ::: 0
-            echo "::endgroup::"
-          fi
+          echo "::group::IRC notification (issue)"
+          parallel -N0 -t --retries 3 --delay $(( 2 + $RANDOM % 6 )) node .github/actions/irc-message-action/app.js ::: 0
+          echo "::endgroup::"
       env:
         INPUT_MESSAGE: |
           [${{env.color_repo}}${{env.SHORT_REPO}}${{env.color_reset}}] ${{ env.color_actor }}${{ github.actor }}${{ env.color_reset }} ${{ github.event.action }} issue ${{ env.color_number }}#${{ github.event.issue.number }}${{ env.color_reset }} ${{ env.color_url }}${{ github.event.issue.html_url }}${{ env.color_reset }}
     - name: irc comment
       shell: bash
+      if: >-
+          ${{
+                fromJSON(inputs.target-notifications)
+             && github.event_name == 'issue_comment'
+             && (
+                   github.repository_owner == inputs.repository_owner
+                || github.repository == inputs.repository
+                )
+          }}
       run: |
-          if ${{ toJSON(
-                      fromJSON(inputs.target-notifications)
-                   && github.event_name == 'issue_comment'
-                   && (
-                         github.repository_owner == inputs.repository_owner
-                      || github.repository == inputs.repository
-                      )
-                 ) }}; then
-            echo "::group::IRC notification (issue comment)"
-            parallel -N0 -t --retries 3 --delay $(( 2 + $RANDOM % 6 )) node .github/actions/irc-message-action/app.js ::: 0
-            echo "::endgroup::"
-          fi
+          echo "::group::IRC notification (issue comment)"
+          parallel -N0 -t --retries 3 --delay $(( 2 + $RANDOM % 6 )) node .github/actions/irc-message-action/app.js ::: 0
+          echo "::endgroup::"
       env:
         INPUT_MESSAGE: |
           [${{env.color_repo}}${{env.SHORT_REPO}}${{env.color_reset}}] ${{ env.color_actor }}${{ github.actor }}${{ env.color_reset }} ${{ github.event.review.state || 'commented' }} on ${{ env.color_number }}#${{ github.event.issue.number }}${{ env.color_reset }} ${{ env.color_url }}${{ github.event.comment.html_url || github.event.review.html_url }}${{ env.color_reset }}
@@ -302,39 +302,39 @@ runs:
         fi
     - name: IRC build success
       shell: bash
+      if: >-
+          ${{
+                fromJSON(env.GHA_IRC_TARGET_BUILD_STATUS)
+             &&
+             ! (
+               contains(fromJSON(inputs.needs).*.result, 'failure')
+               ||
+               contains(fromJSON(inputs.needs).*.result, 'cancelled')
+             )
+          }}
       run: |
-          if ${{ toJSON(
-                      fromJSON(env.GHA_IRC_TARGET_BUILD_STATUS)
-                   &&
-                   ! (
-                     contains(fromJSON(inputs.needs).*.result, 'failure')
-                     ||
-                     contains(fromJSON(inputs.needs).*.result, 'cancelled')
-                   )
-                 ) }}; then
-            echo "::group::IRC notification (build status: success)"
-            parallel -N0 -t --retries 3 --delay $(( 2 + $RANDOM % 6 )) node .github/actions/irc-message-action/app.js ::: 0
-            echo "::endgroup::"
-          fi
+          echo "::group::IRC notification (build status: success)"
+          parallel -N0 -t --retries 3 --delay $(( 2 + $RANDOM % 6 )) node .github/actions/irc-message-action/app.js ::: 0
+          echo "::endgroup::"
       env:
         INPUT_MESSAGE: |
           [${{env.color_repo}}${{env.SHORT_REPO}}${{env.color_reset}}] [build/${{ inputs.build-status-source }}/${{ github.event_name }}]: ${{env.color_success}}∀S ✓${{env.color_reset}} ${{ env.commitmsg }} ${{env.color_url}}${{ env.GITHUB_WORKFLOW_URL }}${{env.color_reset}}
     - name: IRC build failure
       shell: bash
+      if: >-
+          ${{
+                fromJSON(env.GHA_IRC_TARGET_BUILD_STATUS)
+             &&
+             (
+               contains(fromJSON(inputs.needs).*.result, 'failure')
+               ||
+               contains(fromJSON(inputs.needs).*.result, 'cancelled')
+             )
+          }}
       run: |
-          if ${{ toJSON(
-                      fromJSON(env.GHA_IRC_TARGET_BUILD_STATUS)
-                   &&
-                   (
-                     contains(fromJSON(inputs.needs).*.result, 'failure')
-                     ||
-                     contains(fromJSON(inputs.needs).*.result, 'cancelled')
-                   )
-                 ) }}; then
-            echo "::group::IRC notification (build status: failure)"
-            parallel -N0 -t --retries 3 --delay $(( 2 + $RANDOM % 6 )) node .github/actions/irc-message-action/app.js ::: 0
-            echo "::endgroup::"
-          fi
+          echo "::group::IRC notification (build status: failure)"
+          parallel -N0 -t --retries 3 --delay $(( 2 + $RANDOM % 6 )) node .github/actions/irc-message-action/app.js ::: 0
+          echo "::endgroup::"
       env:
         INPUT_MESSAGE: |
           [${{env.color_repo}}${{env.SHORT_REPO}}${{env.color_reset}}] [build/${{ inputs.build-status-source }}/${{ github.event_name }}]: ${{env.color_failure}}∃F ✗${{env.color_reset}}${{ env.irc_msgpart_cancelled }} ${{ env.commitmsg }} ${{env.color_url}}${{ env.GITHUB_WORKFLOW_URL }}${{env.color_reset}}

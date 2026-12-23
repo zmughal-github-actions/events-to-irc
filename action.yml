@@ -300,6 +300,8 @@ runs:
                contains(fromJSON(inputs.needs).*.result, 'failure')
                ||
                contains(fromJSON(inputs.needs).*.result, 'cancelled')
+               ||
+               contains(fromJSON(inputs.needs).*.result, 'abandoned')
              )
           }}
       run: |
@@ -321,6 +323,8 @@ runs:
                contains(fromJSON(inputs.needs).*.result, 'failure')
                ||
                contains(fromJSON(inputs.needs).*.result, 'cancelled')
+               ||
+               contains(fromJSON(inputs.needs).*.result, 'abandoned')
              )
           }}
       run: |

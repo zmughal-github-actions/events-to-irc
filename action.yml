@@ -282,6 +282,12 @@ runs:
         else
           echo "irc_msgpart_cancelled=" >> $GITHUB_ENV
         fi
+    - name: Dump input.needs
+      shell: bash
+      run: |
+        cat << 'EOF'
+        ${{ inputs.needs }}
+        EOF
     - name: IRC build success
       shell: bash
       if: >-
